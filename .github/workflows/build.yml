@@ -22,14 +22,24 @@ jobs:
           git clone --depth 1 --recursive https://github.com/theos/theos.git $HOME/theos
           rm -rf $HOME/theos/sdks
           git clone --depth 1 https://github.com/theos/sdks.git $HOME/theos/sdks
+          mkdir -p /tmp/tc
+          curl -fL https://github.com/L1ghtmann/llvm-project/releases/latest/download/iOSToolchain-x86_64.tar.xz -o /tmp/tc.tar.xz
+          tar -xJf /tmp/tc.tar.xz -C /tmp/tc
+          CLANG_BIN=$(find /tmp/tc -type f -name clang | head -n 1)
+          echo "CLANG=$CLANG_BIN"
+          TC_ROOT=$(dirname $(dirname "$CLANG_BIN"))
           mkdir -p $HOME/theos/toolchain/linux/iphone
-          curl -fL https://github.com/L1ghtmann/llvm-project/releases/latest/download/iOSToolchain-x86_64.tar.xz | tar -xJf - -C $HOME/theos/toolchain/linux/iphone
-          sudo ln -sf /usr/local/bin/ldid $HOME/theos/toolchain/linux/iphone/bin/ldid
+          cp -a "$TC_ROOT"/. $HOME/theos/toolchain/linux/iphone/
+          cd $HOME/theos/toolchain/linux/iphone/bin
+          [ -f clang++ ] || ln -sf clang clang++
+          ln -sf /usr/local/bin/ldid ldid
+          ls -la $HOME/theos/toolchain/linux/iphone/bin | head -n 10
           echo "THEOS=$HOME/theos" >> $GITHUB_ENV
           echo "$HOME/theos/bin" >> $GITHUB_PATH
 
       - name: Build Tweak
         run: |
+          set -o pipefail
           make clean || true
           make package FINALPACKAGE=1 2>&1 | tee build.log
 
