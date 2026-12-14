@@ -17,11 +17,14 @@ jobs:
           make -C /tmp/ldid-src -j$(nproc)
           sudo install -m 755 /tmp/ldid-src/ldid /usr/local/bin/ldid
 
-      - name: Install Theos
+      - name: Install Theos & iOS Toolchain
         run: |
           git clone --depth 1 --recursive https://github.com/theos/theos.git $HOME/theos
           rm -rf $HOME/theos/sdks
           git clone --depth 1 https://github.com/theos/sdks.git $HOME/theos/sdks
+          mkdir -p $HOME/theos/toolchain/linux/iphone
+          curl -fL https://github.com/L1ghtmann/llvm-project/releases/latest/download/iOSToolchain-x86_64.tar.xz | tar -xJf - -C $HOME/theos/toolchain/linux/iphone
+          sudo ln -sf /usr/local/bin/ldid $HOME/theos/toolchain/linux/iphone/bin/ldid
           echo "THEOS=$HOME/theos" >> $GITHUB_ENV
           echo "$HOME/theos/bin" >> $GITHUB_PATH
 
