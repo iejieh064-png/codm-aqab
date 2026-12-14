@@ -1,0 +1,8 @@
+Package: com.byano.codm
+Name: Byano
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: CODM Tweak
+Maintainer: User
+Author: User
+Section: Tweaks
