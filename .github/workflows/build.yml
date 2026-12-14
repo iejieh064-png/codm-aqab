@@ -1,7 +1,10 @@
-name: Build Byano Fix
+name: Build Byano Final
+
 on: [push, workflow_dispatch]
+
 permissions:
   contents: read
+
 jobs:
   build:
     runs-on: ubuntu-22.04
@@ -9,33 +12,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Deps & Build ldid
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y clang make git perl g++ pkg-config dpkg-dev fakeroot xz-utils zip unzip libplist-dev libssl-dev libcurl4-openssl-dev libc6-dev zlib1g-dev
-          git clone --depth 1 https://github.com/ProcursusTeam/ldid.git /tmp/ldid-src
-          make -C /tmp/ldid-src -j$(nproc)
-          sudo install -m 755 /tmp/ldid-src/ldid /usr/local/bin/ldid
-
-      - name: Install Theos & iOS Toolchain
-        run: |
-          git clone --depth 1 --recursive https://github.com/theos/theos.git $HOME/theos
-          rm -rf $HOME/theos/sdks
-          git clone --depth 1 https://github.com/theos/sdks.git $HOME/theos/sdks
-          mkdir -p /tmp/tc
-          curl -fL https://github.com/L1ghtmann/llvm-project/releases/latest/download/iOSToolchain-x86_64.tar.xz -o /tmp/tc.tar.xz
-          tar -xJf /tmp/tc.tar.xz -C /tmp/tc
-          CLANG_BIN=$(find /tmp/tc -type f -name clang | head -n 1)
-          echo "CLANG=$CLANG_BIN"
-          TC_ROOT=$(dirname $(dirname "$CLANG_BIN"))
-          mkdir -p $HOME/theos/toolchain/linux/iphone
-          cp -a "$TC_ROOT"/. $HOME/theos/toolchain/linux/iphone/
-          cd $HOME/theos/toolchain/linux/iphone/bin
-          [ -f clang++ ] || ln -sf clang clang++
-          ln -sf /usr/local/bin/ldid ldid
-          ls -la $HOME/theos/toolchain/linux/iphone/bin | head -n 10
-          echo "THEOS=$HOME/theos" >> $GITHUB_ENV
-          echo "$HOME/theos/bin" >> $GITHUB_PATH
+      - name: Setup Theos (Auto Toolchain)
+        uses: Randomblock1/theos-action@v1
+        with:
+          theos-dir: 'theos'
+          theos-src: 'https://github.com/theos/theos'
+          theos-sdks: 'https://github.com/theos/sdks'
 
       - name: Build Tweak
         run: |
