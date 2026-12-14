@@ -16,12 +16,11 @@ jobs:
           git clone --depth 1 https://github.com/ProcursusTeam/ldid.git /tmp/ldid-src
           make -C /tmp/ldid-src -j$(nproc)
           sudo install -m 755 /tmp/ldid-src/ldid /usr/local/bin/ldid
-          which ldid
-          ldid -h | head -n 1 || true
 
       - name: Install Theos
         run: |
           git clone --depth 1 --recursive https://github.com/theos/theos.git $HOME/theos
+          rm -rf $HOME/theos/sdks
           git clone --depth 1 https://github.com/theos/sdks.git $HOME/theos/sdks
           echo "THEOS=$HOME/theos" >> $GITHUB_ENV
           echo "$HOME/theos/bin" >> $GITHUB_PATH
