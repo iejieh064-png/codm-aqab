@@ -1,0 +1,46 @@
+name: Build Byano Secure
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Toolchain
+        run: |
+          brew install ldid xz dpkg make
+          git clone --depth 1 --recursive https://github.com/theos/theos.git "$HOME/theos"
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+          echo "$HOME/theos/bin" >> "$GITHUB_PATH"
+
+      - name: Build Package
+        run: |
+          make clean || true
+          make package FINALPACKAGE=1
+
+      - name: Collect Output
+        run: |
+          mkdir -p artifact_out
+          find .theos -type f \( -name "*.dylib" -o -name "*.deb" \) -exec cp {} artifact_out/ \;
+          ls -la artifact_out/
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Byano-Secure-Output
+          path: artifact_out/
+          retention-days: 7
