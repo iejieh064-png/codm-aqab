@@ -20,10 +20,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Install ldid from Release
+        run: |
+          wget -q https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_linux_x86_64 -O /usr/local/bin/ldid
+          chmod +x /usr/local/bin/ldid
+          ldid -v || true
+
       - name: Install Theos & Toolchain
         run: |
           sudo apt-get update
-          sudo apt-get install -y make git perl clang lld ldid dpkg-dev libplist-dev libssl-dev libxml2-dev libcurl4-openssl-dev
+          sudo apt-get install -y make git perl clang lld dpkg-dev libplist-dev libssl-dev libxml2-dev libcurl4-openssl-dev
           git clone --depth 1 --recursive https://github.com/theos/theos.git "$HOME/theos"
           git clone --depth 1 https://github.com/theos/sdks.git "$HOME/theos/sdks"
           echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
