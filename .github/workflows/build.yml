@@ -12,12 +12,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Theos (Auto Toolchain)
+      - name: Setup Theos
         uses: Randomblock1/theos-action@v1
-        with:
-          theos-dir: 'theos'
-          theos-src: 'https://github.com/theos/theos'
-          theos-sdks: 'https://github.com/theos/sdks'
 
       - name: Build Tweak
         run: |
