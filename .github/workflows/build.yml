@@ -1,10 +1,7 @@
 name: Build Byano Final
-
 on: [push, workflow_dispatch]
-
 permissions:
   contents: read
-
 jobs:
   build:
     runs-on: ubuntu-22.04
@@ -14,6 +11,10 @@ jobs:
 
       - name: Setup Theos
         uses: Randomblock1/theos-action@v1
+
+      - name: Fetch ImGui
+        run: |
+          git clone --depth 1 https://github.com/ocornut/imgui.git imgui
 
       - name: Build Tweak
         run: |
